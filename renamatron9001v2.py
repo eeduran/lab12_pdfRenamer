@@ -7,11 +7,9 @@ from PyPDF2 import PdfReader, PdfWriter
  
 # Function to extract PO number and vendor name from page text
 def extract_po_vendor(text):
-    # Searches for a PO number beginning with a capital P
-    # followed by exactly seven digits.
-    # This avoids relying on the position of the
-    # "Purchase Order #:" label in the new PO template.
-    po_match = re.search(r'\b(P\d{7})\b', text)
+    # Capture the eight-character identifier following
+    # the Purchase Order #: label.
+    po_match = re.search(r'Purchase Order #:\s*([A-Za-z0-9]{8})\b', text)
 
     # Searches for "Vendor:" then captures the vendor name that follows. Looks for "Ship to:" to find the end of the vendor name then
     # text parameter is where the text from the PDF page is passed
@@ -74,8 +72,12 @@ def split_large_pdf(input_pdf_path):
  
     # Open the input PDF file using pdfplumber for text extraction
     with pdfplumber.open(input_pdf_path) as pdf:
+        total_pages = len(pdf.pages)
+
         for i, page in enumerate(pdf.pages):
-            text = page.extract_text()
+            # Increase vertical tolerance to correctly associate
+            # the PO number with its corresponding label.
+            text = page.extract_text(y_tolerance=5)
 
             if not text:
                 print(f"WARNING: No text found on page {i + 1}")
@@ -93,6 +95,15 @@ def split_large_pdf(input_pdf_path):
             grouped_pages[group_key].append(i)
  
     # Save each group of pages as a separate PDF
+    # Verify that all pages were successfully grouped
+    grouped_count = sum(len(pages) for pages in grouped_pages.values())
+
+    if grouped_count != total_pages:
+        print("\nERROR: Not all pages could be identified.")
+        print(f"Identified {grouped_count} of {total_pages} pages.")
+        print("No new output PDFs were created.")
+        print("Please contact IT for assistance.")
+        return
     for group, pages in grouped_pages.items():
         save_grouped_pdf(group, pages, input_pdf_path, output_folder)
     if grouped_pages:

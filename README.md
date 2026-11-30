@@ -230,6 +230,12 @@ The executable will be generated inside the dist folder.
   overwritten.
 - Users should verify the output page count and review
   warnings before distributing processed documents.
+  - Purchase order numbers must contain exactly eight
+  alphanumeric characters.
+- If any page cannot be identified, the program stops
+  without generating new output PDFs.
+- Existing output files from previous runs are not
+  automatically removed.
 
 ## Testing
 
@@ -266,3 +272,15 @@ through practical software development.
 
 Actual purchase orders and generated purchasing documents
 are excluded from this repository.
+## What's New in V2
+
+- Added support for the updated purchase order template.
+- Restored label-based purchase order number extraction.
+- Adjusted PDF text extraction tolerance to correctly
+  associate purchase order numbers with their labels.
+- Removed restrictions on purchase order number prefixes.
+- Added warnings for unrecognized pages.
+- Added page-count validation to prevent incomplete
+  batches from being generated.
+- Improved completion and error messages.
+- Retained multi-page purchase order grouping.
